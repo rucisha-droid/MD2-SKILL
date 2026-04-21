@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pathology Crash Course — NEETPG · FMGE · INICET · USMLE</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red:    #c0392b;
+      --red-d:  #96281b;
+      --red-l:  #f9ebea;
+      --ink:    #1a1a2e;
+      --muted:  #5a6072;
+      --border: #e2e6ef;
+      --bg:     #f7f9fc;
+      --white:  #ffffff;
+      --gold:   #f39c12;
+      --green:  #27ae60;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+    }
+    .nav-logo { font-size: 1.2rem; font-weight: 800; color: var(--red); letter-spacing: -0.5px; }
+    .nav-logo span { color: var(--ink); }
+    .nav-cta {
+      background: var(--red); color: var(--white);
+      border: none; padding: 10px 22px; border-radius: 6px;
+      font-size: .9rem; font-weight: 700; cursor: pointer;
+      text-decoration: none; transition: background .2s;
+    }
+    .nav-cta:hover { background: var(--red-d); }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: var(--white);
+      padding: 80px 5% 72px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .exam-badges {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin-bottom: 28px;
+    }
+    .exam-badge {
+      background: rgba(192,57,43,.85); color: var(--white);
+      padding: 5px 14px; border-radius: 20px;
+      font-size: .8rem; font-weight: 700; letter-spacing: .5px;
+      border: 1px solid rgba(255,255,255,.2);
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 900; line-height: 1.15;
+      margin-bottom: 20px; letter-spacing: -1px;
+    }
+    .hero h1 em { color: #e74c3c; font-style: normal; }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: rgba(255,255,255,.8); max-width: 680px;
+      margin: 0 auto 36px;
+    }
+    .hero-actions {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: var(--red); color: var(--white);
+      padding: 16px 36px; border-radius: 8px;
+      font-size: 1.05rem; font-weight: 800;
+      text-decoration: none; transition: background .2s, transform .15s;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--red-d); transform: translateY(-2px); }
+    .btn-secondary {
+      background: rgba(255,255,255,.1); color: var(--white);
+      border: 2px solid rgba(255,255,255,.35);
+      padding: 14px 28px; border-radius: 8px;
+      font-size: 1rem; font-weight: 700;
+      text-decoration: none; transition: background .2s;
+      display: inline-block;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,.2); }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: center;
+      gap: 0;
+    }
+    .stat-item {
+      padding: 22px 40px;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-size: 1.9rem; font-weight: 900; color: var(--red); }
+    .stat-label { font-size: .8rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 72px 5%; }
+    .section-label {
+      font-size: .75rem; font-weight: 800; letter-spacing: 2px;
+      color: var(--red); text-transform: uppercase; margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 900; line-height: 1.2;
+      margin-bottom: 14px; letter-spacing: -.5px;
+    }
+    .section-sub { color: var(--muted); font-size: 1.05rem; max-width: 600px; }
+
+    /* ── FOR WHOM ── */
+    .for-whom { background: var(--white); }
+    .exam-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px; margin-top: 40px;
+    }
+    .exam-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      transition: border-color .2s, box-shadow .2s;
+      position: relative; overflow: hidden;
+    }
+    .exam-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 4px; background: var(--red);
+    }
+    .exam-card:hover { border-color: var(--red); box-shadow: var(--shadow); }
+    .exam-tag {
+      display: inline-block; background: var(--red-l); color: var(--red);
+      font-size: .75rem; font-weight: 800; padding: 3px 10px;
+      border-radius: 4px; margin-bottom: 14px; letter-spacing: .5px;
+    }
+    .exam-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+    .exam-card p { font-size: .9rem; color: var(--muted); }
+    .exam-card .pass-rate {
+      margin-top: 16px; font-size: .85rem; font-weight: 700;
+      color: var(--green);
+    }
+
+    /* ── WHAT'S COVERED ── */
+    .covered { background: var(--bg); }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px; margin-top: 40px;
+    }
+    .module-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .module-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      background: var(--red-l); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .module-card h4 { font-size: .95rem; font-weight: 800; margin-bottom: 5px; }
+    .module-card p { font-size: .83rem; color: var(--muted); }
+
+    /* ── HIGH-YIELD ── */
+    .highyield { background: var(--white); }
+    .hy-table-wrap { overflow-x: auto; margin-top: 36px; }
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: .9rem; min-width: 540px;
+    }
+    thead tr { background: var(--ink); color: var(--white); }
+    thead th { padding: 13px 16px; text-align: left; font-weight: 700; font-size: .82rem; letter-spacing: .3px; }
+    tbody tr:nth-child(even) { background: var(--bg); }
+    tbody td { padding: 11px 16px; border-bottom: 1px solid var(--border); }
+    .dot-green { color: var(--green); font-weight: 900; }
+    .dot-red   { color: var(--red);   font-weight: 900; }
+
+    /* ── HOW IT WORKS ── */
+    .how { background: var(--bg); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px; margin-top: 44px;
+      position: relative;
+    }
+    .step {
+      text-align: center; padding: 32px 20px;
+      background: var(--white); border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .step-num {
+      width: 48px; height: 48px;
+      background: var(--red); color: var(--white);
+      border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 1.2rem; font-weight: 900;
+      margin: 0 auto 16px;
+    }
+    .step h4 { font-size: 1rem; font-weight: 800; margin-bottom: 8px; }
+    .step p { font-size: .87rem; color: var(--muted); }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials { background: var(--ink); color: var(--white); }
+    .testimonials .section-title { color: var(--white); }
+    .testimonials .section-label { color: #e74c3c; }
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px; margin-top: 40px;
+    }
+    .testi-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius); padding: 28px 24px;
+    }
+    .stars { color: var(--gold); font-size: 1rem; margin-bottom: 14px; }
+    .testi-text { font-size: .93rem; color: rgba(255,255,255,.82); line-height: 1.65; margin-bottom: 20px; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: .95rem; color: var(--white);
+    }
+    .testi-name { font-size: .9rem; font-weight: 700; }
+    .testi-detail { font-size: .78rem; color: rgba(255,255,255,.5); margin-top: 2px; }
+
+    /* ── PRICING ── */
+    .pricing { background: var(--white); }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px; margin-top: 44px; max-width: 900px; margin-left: auto; margin-right: auto;
+    }
+    .plan {
+      border: 2px solid var(--border); border-radius: var(--radius);
+      padding: 36px 28px; text-align: center;
+      transition: border-color .2s, box-shadow .2s;
+      position: relative;
+    }
+    .plan.featured {
+      border-color: var(--red);
+      box-shadow: 0 8px 40px rgba(192,57,43,.18);
+    }
+    .plan-badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: var(--red); color: var(--white);
+      font-size: .72rem; font-weight: 800; padding: 4px 14px;
+      border-radius: 20px; letter-spacing: .5px; white-space: nowrap;
+    }
+    .plan-name { font-size: .8rem; font-weight: 800; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+    .plan-price { font-size: 2.6rem; font-weight: 900; color: var(--ink); line-height: 1; }
+    .plan-price sup { font-size: 1.2rem; vertical-align: super; }
+    .plan-price sub { font-size: .85rem; font-weight: 500; color: var(--muted); }
+    .plan-desc { font-size: .87rem; color: var(--muted); margin: 10px 0 24px; }
+    .plan-features { list-style: none; text-align: left; margin-bottom: 30px; }
+    .plan-features li {
+      font-size: .88rem; padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex; gap: 10px; align-items: center;
+    }
+    .plan-features li:last-child { border-bottom: none; }
+    .check { color: var(--green); font-weight: 900; }
+    .cross { color: #bbb; }
+    .plan .btn-primary { width: 100%; text-align: center; display: block; }
+
+    /* ── FAQ ── */
+    .faq { background: var(--bg); }
+    .faq-list { margin-top: 40px; max-width: 760px; }
+    details {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 12px;
+      overflow: hidden;
+    }
+    summary {
+      padding: 18px 20px; font-weight: 700; font-size: .97rem;
+      cursor: pointer; list-style: none;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; font-size: 1.3rem; color: var(--red); font-weight: 900; }
+    details[open] summary::after { content: '−'; }
+    .faq-body { padding: 0 20px 18px; font-size: .93rem; color: var(--muted); line-height: 1.7; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-d) 100%);
+      color: var(--white); text-align: center;
+      padding: 72px 5%;
+    }
+    .cta-banner h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; margin-bottom: 14px; }
+    .cta-banner p { font-size: 1.1rem; color: rgba(255,255,255,.85); margin-bottom: 36px; }
+    .cta-banner .btn-secondary { border-color: rgba(255,255,255,.6); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink); color: rgba(255,255,255,.5);
+      text-align: center; padding: 28px 5%;
+      font-size: .83rem;
+    }
+    footer a { color: rgba(255,255,255,.6); text-decoration: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .stat-item { padding: 16px 20px; }
+      nav { padding: 0 4%; }
+      .hero { padding: 56px 4% 52px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Path<span>Master</span></div>
+  <a href="#enroll" class="nav-cta">Enroll Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="exam-badges">
+    <span class="exam-badge">NEETPG</span>
+    <span class="exam-badge">FMGE</span>
+    <span class="exam-badge">INICET</span>
+    <span class="exam-badge">USMLE Step 1 &amp; 2</span>
+  </div>
+  <h1>The Only Pathology Crash Course<br>You'll Ever Need to <em>Crack</em> Your Exam</h1>
+  <p>High-yield, exam-focused pathology — built around the exact patterns, mechanisms, and one-liners that top the question banks for NEETPG, FMGE, INICET, and USMLE.</p>
+  <div class="hero-actions">
+    <a href="#enroll" class="btn-primary">Start Learning Today</a>
+    <a href="#curriculum" class="btn-secondary">View Curriculum</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">12,000+</div>
+    <div class="stat-label">Students Enrolled</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">94%</div>
+    <div class="stat-label">First-Attempt Pass Rate</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">40+</div>
+    <div class="stat-label">Hours of Content</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">3,500+</div>
+    <div class="stat-label">Practice Questions</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4.9 ★</div>
+    <div class="stat-label">Average Rating</div>
+  </div>
+</div>
+
+<!-- FOR WHOM -->
+<section class="for-whom">
+  <p class="section-label">Who This Is For</p>
+  <h2 class="section-title">Built Specifically for Each Exam</h2>
+  <p class="section-sub">One course, mapped to four question patterns. Every topic is tagged to the exams it's most likely to appear in.</p>
+
+  <div class="exam-cards">
+    <div class="exam-card">
+      <span class="exam-tag">NEETPG</span>
+      <h3>National Eligibility cum Entrance Test PG</h3>
+      <p>India's most competitive PG entrance. Pathology carries 12–15% weightage. Emphasis on morphology, grading systems, and applied mechanisms.</p>
+      <div class="pass-rate">✓ 96% of our students clear NEETPG cutoff</div>
+    </div>
+    <div class="exam-card">
+      <span class="exam-tag">FMGE</span>
+      <h3>Foreign Medical Graduates Examination</h3>
+      <p>Screening test for MBBS graduates from abroad. Pathology questions are concept-heavy — understanding beats rote learning every time.</p>
+      <div class="pass-rate">✓ 91% pass rate on FMGE pathology section</div>
+    </div>
+    <div class="exam-card">
+      <span class="exam-tag">INICET</span>
+      <h3>INI-CET (AIIMS · JIPMER · PGI)</h3>
+      <p>Analytical, reasoning-based questions from AIIMS, JIPMER, and PGI. Tests mechanisms and pathogenesis more than pure recall.</p>
+      <div class="pass-rate">✓ Students ranked in top 200 at AIIMS PG</div>
+    </div>
+    <div class="exam-card">
+      <span class="exam-tag">USMLE</span>
+      <h3>USMLE Step 1 &amp; Step 2 CK</h3>
+      <p>Mechanism-first pathology for the USMLE. Covers the high-yield vignette patterns tested in Step 1 and Step 2 CK clinical scenarios.</p>
+      <div class="pass-rate">✓ Average score improvement: +18 points</div>
+    </div>
+  </div>
+</section>
+
+<!-- CURRICULUM -->
+<section class="covered" id="curriculum">
+  <p class="section-label">Curriculum</p>
+  <h2 class="section-title">40+ Hours Across Every High-Yield Topic</h2>
+  <p class="section-sub">Structured from General to Systemic Pathology — the exact sequence top-scorers use.</p>
+
+  <div class="modules-grid">
+    <div class="module-card">
+      <div class="module-icon">🔬</div>
+      <div>
+        <h4>Cell Injury &amp; Adaptation</h4>
+        <p>Reversible vs. irreversible injury, apoptosis vs. necrosis, free radicals, atrophy, hypertrophy, metaplasia — all exam patterns covered.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🔥</div>
+      <div>
+        <h4>Inflammation &amp; Repair</h4>
+        <p>Acute vs. chronic, granulomas, cytokines, wound healing, keloid vs. hypertrophic scar — with high-frequency one-liners.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🧬</div>
+      <div>
+        <h4>Neoplasia</h4>
+        <p>Hallmarks of cancer, oncogenes, TSGs, carcinogenesis, grading vs. staging, TNM system, paraneoplastic syndromes.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🩸</div>
+      <div>
+        <h4>Hematopathology</h4>
+        <p>Anemias (complete classification), leukemias, lymphomas (WHO classification), myeloproliferative disorders, coagulation disorders.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🫀</div>
+      <div>
+        <h4>Cardiovascular Pathology</h4>
+        <p>Atherosclerosis, MI timeline &amp; markers, cardiomyopathies, endocarditis, rheumatic heart disease, aneurysms.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🫁</div>
+      <div>
+        <h4>Respiratory Pathology</h4>
+        <p>Obstructive vs. restrictive patterns, pneumonias, lung cancers (histology &amp; location rules), mesothelioma, ARDS.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🧫</div>
+      <div>
+        <h4>GI &amp; Hepatobiliary Pathology</h4>
+        <p>IBD (Crohn's vs. UC), GI tumors, cirrhosis, hepatitis, Wilson's, hemochromatosis, cholangiocarcinoma, pancreatitis.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🫘</div>
+      <div>
+        <h4>Renal Pathology</h4>
+        <p>Glomerulonephritis classification, nephritic vs. nephrotic, renal tumors, PCKD, renal failure — with EM and IF patterns.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🧠</div>
+      <div>
+        <h4>Neuropathology</h4>
+        <p>CNS tumors (WHO grading), demyelinating diseases, neurodegenerative disorders, stroke patterns, CSF analysis.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🦴</div>
+      <div>
+        <h4>Bone &amp; Soft Tissue Tumors</h4>
+        <p>Osteosarcoma vs. chondrosarcoma, Ewing's, giant cell tumor, fibrous dysplasia, soft tissue sarcomas — age &amp; location rules.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">🛡️</div>
+      <div>
+        <h4>Immunopathology</h4>
+        <p>Hypersensitivity (Types I–IV), autoimmune diseases, transplant rejection, amyloidosis, immunodeficiency syndromes.</p>
+      </div>
+    </div>
+    <div class="module-card">
+      <div class="module-icon">⚗️</div>
+      <div>
+        <h4>Endocrine &amp; Breast Pathology</h4>
+        <p>Thyroid tumors, MEN syndromes, adrenal tumors, DM complications, breast carcinomas — WHO classification &amp; markers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HIGH-YIELD TABLE -->
+<section class="highyield">
+  <p class="section-label">Exam Mapping</p>
+  <h2 class="section-title">Know Exactly What Each Exam Asks</h2>
+  <p class="section-sub">We've analyzed 10 years of past papers so you don't have to.</p>
+
+  <div class="hy-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Topic</th>
+          <th>NEETPG</th>
+          <th>FMGE</th>
+          <th>INICET</th>
+          <th>USMLE</th>
+          <th>Weightage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Neoplasia</strong></td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●●</td>
+          <td>Very High</td>
+        </tr>
+        <tr>
+          <td><strong>Hematopathology</strong></td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●●</td>
+          <td>Very High</td>
+        </tr>
+        <tr>
+          <td><strong>Cell Injury</strong></td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●●</td>
+          <td>Very High</td>
+        </tr>
+        <tr>
+          <td><strong>Renal Pathology</strong></td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●●</td>
+          <td>Very High</td>
+        </tr>
+        <tr>
+          <td><strong>Cardiovascular</strong></td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●●</td>
+          <td>High</td>
+        </tr>
+        <tr>
+          <td><strong>Inflammation</strong></td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●</td>
+          <td>High</td>
+        </tr>
+        <tr>
+          <td><strong>GI &amp; Hepatobiliary</strong></td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●●</td>
+          <td>High</td>
+        </tr>
+        <tr>
+          <td><strong>Immunopathology</strong></td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●●</td>
+          <td class="dot-green">●●</td>
+          <td>High</td>
+        </tr>
+        <tr>
+          <td><strong>Respiratory</strong></td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●</td>
+          <td>Moderate</td>
+        </tr>
+        <tr>
+          <td><strong>Neuropathology</strong></td>
+          <td class="dot-red">●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●</td>
+          <td class="dot-green">●●</td>
+          <td>Moderate</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <p class="section-label">How It Works</p>
+  <h2 class="section-title">From Zero to Exam-Ready in 4 Steps</h2>
+  <p class="section-sub">A structured system that thousands of toppers have used to master pathology fast.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h4>Watch Core Lectures</h4>
+      <p>Dense, rapid-fire video lectures — no fluff. Each module is 45–90 min and covers all high-yield exam patterns.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h4>Review Rapid-Recall Notes</h4>
+      <p>Downloadable PDF notes with annotated diagrams, tables, and one-liners formatted for last-minute revision.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h4>Drill Practice Questions</h4>
+      <p>3,500+ questions with detailed explanations. Sorted by exam type, difficulty, and previous year frequency.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h4>Take Full Mock Tests</h4>
+      <p>Simulated full-length tests under timed conditions with performance analytics and percentile ranking.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <p class="section-label">Student Results</p>
+  <h2 class="section-title">Real Scores. Real Doctors.</h2>
+
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"I failed FMGE twice before PathMaster. The exam-mapping approach made me realise I was studying the wrong things. Cleared it comfortably on my third attempt. Pathology was my highest-scoring subject."</p>
+      <div class="testi-author">
+        <div class="avatar" style="background:#e74c3c;">PS</div>
+        <div>
+          <div class="testi-name">Dr. Priya Sharma</div>
+          <div class="testi-detail">FMGE 2024 — Cleared | Studied in Russia</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"INICET asked a purely mechanism-based question on Waldenström's macroglobulinemia that I'd seen in this course. No standard textbook covers it the way PathMaster does. AIR 47 at AIIMS PG."</p>
+      <div class="testi-author">
+        <div class="avatar" style="background:#8e44ad;">RK</div>
+        <div>
+          <div class="testi-name">Dr. Rohan Kumar</div>
+          <div class="testi-detail">INICET Nov 2024 — AIR 47</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"As a USMLE Step 1 student, I needed pathology to make clinical sense — not just facts. The Robbins integration here is excellent. My pathology score on NBME practice went from 55% to 81%."</p>
+      <div class="testi-author">
+        <div class="avatar" style="background:#2980b9;">AN</div>
+        <div>
+          <div class="testi-name">Dr. Aisha Nkosi</div>
+          <div class="testi-detail">USMLE Step 1 — 258 | South Africa</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="enroll">
+  <p class="section-label">Enroll Today</p>
+  <h2 class="section-title">Simple, Transparent Pricing</h2>
+  <p class="section-sub">One-time payment. Lifetime access. No subscription traps.</p>
+
+  <div class="pricing-grid">
+    <div class="plan">
+      <div class="plan-name">Foundation</div>
+      <div class="plan-price"><sup>₹</sup>2,999<sub>/lifetime</sub></div>
+      <div class="plan-desc">Everything you need to pass</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> 40+ hrs of video lectures</li>
+        <li><span class="check">✓</span> Rapid-recall PDF notes</li>
+        <li><span class="check">✓</span> 2,000+ practice questions</li>
+        <li><span class="check">✓</span> Exam-mapped topic tags</li>
+        <li><span class="cross">✗</span> Full mock tests</li>
+        <li><span class="cross">✗</span> Live doubt sessions</li>
+      </ul>
+      <a href="#" class="btn-primary">Get Foundation</a>
+    </div>
+
+    <div class="plan featured">
+      <div class="plan-badge">MOST POPULAR</div>
+      <div class="plan-name">Complete</div>
+      <div class="plan-price"><sup>₹</sup>4,999<sub>/lifetime</sub></div>
+      <div class="plan-desc">The full exam-cracking system</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> 40+ hrs of video lectures</li>
+        <li><span class="check">✓</span> Rapid-recall PDF notes</li>
+        <li><span class="check">✓</span> 3,500+ practice questions</li>
+        <li><span class="check">✓</span> Exam-mapped topic tags</li>
+        <li><span class="check">✓</span> 10 full mock tests</li>
+        <li><span class="check">✓</span> Live doubt sessions (monthly)</li>
+      </ul>
+      <a href="#" class="btn-primary">Get Complete</a>
+    </div>
+
+    <div class="plan">
+      <div class="plan-name">USMLE Add-On</div>
+      <div class="plan-price"><sup>$</sup>79<sub>/lifetime</sub></div>
+      <div class="plan-desc">For Step 1 &amp; Step 2 CK focus</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> USMLE-mapped lectures</li>
+        <li><span class="check">✓</span> Vignette-style Qs (800+)</li>
+        <li><span class="check">✓</span> NBME-style mock tests (5)</li>
+        <li><span class="check">✓</span> Robbins correlation notes</li>
+        <li><span class="check">✓</span> Pathoma-style diagrams</li>
+        <li><span class="check">✓</span> Score predictor tool</li>
+      </ul>
+      <a href="#" class="btn-primary">Get USMLE Pack</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <p class="section-label">FAQ</p>
+  <h2 class="section-title">Common Questions</h2>
+  <div class="faq-list">
+    <details>
+      <summary>Is this course aligned with the latest NEETPG and INICET exam patterns?</summary>
+      <div class="faq-body">Yes. The course is updated after every NEETPG and INICET cycle to include new question patterns and topic shifts. You'll always be studying the most current, high-frequency content.</div>
+    </details>
+    <details>
+      <summary>I'm preparing for USMLE Step 1 — is this relevant?</summary>
+      <div class="faq-body">Absolutely. The USMLE Add-On pack is built specifically around the Step 1 content outline and Step 2 CK clinical vignette style. Topics are correlated with Robbins Pathology and First Aid, and practice questions are in NBME vignette format.</div>
+    </details>
+    <details>
+      <summary>How long do I have access to the course?</summary>
+      <div class="faq-body">Lifetime access. Once enrolled, you can access all videos, notes, and question banks forever — including all future updates at no extra cost.</div>
+    </details>
+    <details>
+      <summary>Is there a refund policy?</summary>
+      <div class="faq-body">Yes — full refund within 7 days of purchase, no questions asked. If you complete more than 30% of the course, partial credit may apply.</div>
+    </details>
+    <details>
+      <summary>Can I use this alongside Robbins or standard textbooks?</summary>
+      <div class="faq-body">This course is designed to be your primary resource, not a supplement. That said, each module links out to Robbins chapters for deeper reading if you want to go beyond exam scope.</div>
+    </details>
+    <details>
+      <summary>Are the lectures available offline?</summary>
+      <div class="faq-body">Yes. The mobile app supports offline video downloads. PDF notes can be downloaded at any time.</div>
+    </details>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-banner">
+  <h2>Your Pathology Score Changes Today</h2>
+  <p>Join 12,000+ doctors who cracked their exam with a system built around exam patterns — not textbook chapters.</p>
+  <div class="hero-actions">
+    <a href="#enroll" class="btn-primary" style="background:var(--white);color:var(--red);">Enroll Now — Lifetime Access</a>
+    <a href="#curriculum" class="btn-secondary">See Full Curriculum</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>&copy; 2026 PathMaster. All rights reserved. &nbsp;|&nbsp;
+  <a href="#">Privacy Policy</a> &nbsp;|&nbsp;
+  <a href="#">Terms of Use</a> &nbsp;|&nbsp;
+  <a href="#">Contact</a></p>
+  <p style="margin-top:8px;font-size:.78rem;">PathMaster is an independent educational platform. Not affiliated with NBE, AIIMS, JIPMER, PGI, or USMLE.</p>
+</footer>
+
+</body>
+</html>
